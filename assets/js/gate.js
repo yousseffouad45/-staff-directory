@@ -1,0 +1,1 @@
+if(!(function(){try{var s=JSON.parse(localStorage.getItem('fsd.session'));return s&&/^(super|uadmin|dadmin)$/.test(s.role)&&Date.now()-s.last<1800000}catch(e){return false}})())location.replace('admin-login.html');

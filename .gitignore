@@ -1,0 +1,13 @@
+node_modules/
+server/data/
+server/backups/
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+.env
+.npmrc
+.config/
+.DS_Store
+Thumbs.db

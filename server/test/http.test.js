@@ -1,0 +1,22 @@
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('http'),make=require('./fixture'),{createApp}=require('../app');
+process.env.RATE_LOGIN='1000';
+async function boot(){const f=make();const srv=http.createServer(createApp(f.db,{})).listen(0);await new Promise(r=>srv.once('listening',r));const base='http://127.0.0.1:'+srv.address().port;
+  const jar={};const call=async(m,p,body,o={})=>{const h={'content-type':'application/json'};if(jar.sid)h.cookie='sid='+jar.sid;if(jar.csrf&&!o.noCsrf)h['x-csrf-token']=jar.csrf;const r=await fetch(base+p,{method:m,headers:h,body:body?JSON.stringify(body):undefined});
+    const sc=r.headers.get('set-cookie');if(sc){const m2=/sid=([^;]*)/.exec(sc);jar.sid=m2[1]||null}const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}return {status:r.status,body:j,headers:r.headers}};
+  const login=async(e,p='Passw0rd!!')=>{jar.sid=null;const r=await call('POST','/api/login',{email:e,password:p});if(r.body.csrf)jar.csrf=r.body.csrf;return r};return {f,srv,base,call,login,close:()=>srv.close()}}
+test('HTTP: security headers, cookie flags, static files protected, CSRF, RBAC',async()=>{const t=await boot();
+  let r=await t.call('GET','/api/health');assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+  r=await t.call('GET','/server/schema.sql');assert.equal(r.status,404);r=await t.call('GET','/../server/db.js');assert.equal(r.status,404);
+  r=await t.call('GET','/api/requests');assert.equal(r.status,401);
+  r=await t.login('sam@cu.edu.eg');assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);
+  r=await t.call('PUT','/api/me/profile',{phone:'1'},{noCsrf:true});assert.equal(r.status,403,'CSRF token required');
+  r=await t.call('PUT','/api/me/profile',{phone:'555'});assert.equal(r.status,200);r=await t.call('GET','/api/requests');assert.equal(r.status,403,'staff is not an admin');
+  r=await t.call('GET','/api/search?q=sam');assert.equal(r.body.total,1);r=await t.call('GET','/api/staff/'+t.f.ids.sam);assert.equal(r.body.phone,'555');
+  r=await t.call('POST','/api/logout',{});r=await t.call('GET','/api/me');assert.equal(r.body.user,null);t.close()});
+test('HTTP: full approval flow and archive deactivates login',async()=>{const t=await boot();await t.login('sam@cu.edu.eg');await t.call('PUT','/api/me/profile',{academic_title:'Dr.'});
+  await t.login('da@cu.edu.eg');let r=await t.call('GET','/api/requests');assert.equal(r.body.length,1);const id=r.body[0].request_id;
+  r=await t.call('POST','/api/requests/'+id+'/reject',{});assert.equal(r.status,400);r=await t.call('POST','/api/requests/'+id+'/approve',{});assert.equal(r.status,200);
+  r=await t.call('GET','/api/staff/'+t.f.ids.sam);assert.equal(r.body.title,'Dr.');
+  r=await t.call('POST','/api/staff/'+t.f.ids.sam+'/archive',{});assert.equal(r.status,200);r=await t.login('sam@cu.edu.eg');assert.equal(r.status,403);
+  r=await t.call('POST','/api/staff/'+t.f.ids.eli+'/archive',{});assert.equal(r.status,401||403);t.close()});
+test('HTTP: rate limiting returns 429',async()=>{process.env.RATE_SEARCH='3';const t=await boot();let last;for(let i=0;i<6;i++)last=await t.call('GET','/api/search?q=sam');assert.equal(last.status,429);delete process.env.RATE_SEARCH;t.close()});

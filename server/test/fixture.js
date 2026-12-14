@@ -1,0 +1,14 @@
+process.env.SEARCH_CACHE_MS='0';process.env.BCRYPT_COST='4';
+const bcrypt=require('bcryptjs'),{open}=require('../db'),C=require('../core');
+module.exports=function make(){const db=open(':memory:');const q=(s,...a)=>db.prepare(s).run(...a),id=r=>+r.lastInsertRowid;
+  const cu=id(q("INSERT INTO university(name,short_name,email_domain) VALUES('Cairo University','CU','cu.edu.eg')")),ecu=id(q("INSERT INTO university(name,short_name,email_domain) VALUES('ECU','ECU','ecu.edu.eg')"));
+  const col=id(q('INSERT INTO college(university_id,name) VALUES(?,?)',cu,'Engineering')),col2=id(q('INSERT INTO college(university_id,name) VALUES(?,?)',ecu,'Computing'));
+  const ce=id(q('INSERT INTO department(college_id,name) VALUES(?,?)',col,'Computer Engineering')),ma=id(q('INSERT INTO department(college_id,name) VALUES(?,?)',col,'Mathematics')),ed=id(q('INSERT INTO department(college_id,name) VALUES(?,?)',col2,'CS'));
+  const prof=id(q("INSERT INTO position(title,category) VALUES('Professor','Academic')")),lec=id(q("INSERT INTO position(title,category) VALUES('Lecturer','Academic')"));
+  const role=n=>db.prepare('SELECT role_id FROM role WHERE name=?').get(n).role_id,h=bcrypt.hashSync('Passw0rd!!',4);
+  const acc=(r,u,d,e)=>id(q('INSERT INTO user_account(role_id,university_id,department_id,email,password_hash) VALUES(?,?,?,?,?)',role(r),u,d,e,h));
+  const sa=acc('SuperAdmin',null,null,'super@x.org'),ua=acc('UniAdmin',cu,null,'ua@cu.edu.eg'),da=acc('DeptAdmin',cu,ce,'da@cu.edu.eg'),du=acc('DeptAdmin',cu,ma,'math@cu.edu.eg'),su=acc('Staff',cu,null,'sam@cu.edu.eg'),ea=acc('UniAdmin',ecu,null,'ua@ecu.edu.eg');
+  const st=(u,d,p,f,l,e,uid)=>{const i=id(q('INSERT INTO staff(university_id,department_id,position_id,employee_no,first_name,last_name,email,user_id,interests) VALUES(?,?,?,?,?,?,?,?,?)',u,d,p,'N'+e,f,l,e,uid||null,'Big data, AI'));return i};
+  const sam=st(cu,ce,lec,'Sam','Nile','sam@cu.edu.eg',su),amy=st(cu,ma,prof,'Amy','Zaki','amy@cu.edu.eg'),eli=st(ecu,ed,prof,'Eli','Sun','eli@ecu.edu.eg');
+  const sv=new C.SearchService(db);[sam,amy,eli].forEach(i=>sv.index(i));
+  return {db,ids:{cu,ecu,ce,ma,ed,prof,lec,sa,ua,da,du,su,ea,sam,amy,eli},user:i=>C.User.load(db,i)}};

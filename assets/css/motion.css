@@ -1,0 +1,85 @@
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+html{scroll-behavior:smooth}
+.card,.btn,.list-group-item,.nav-link,.dropdown-item,.form-control,.form-select{transition:translate .4s cubic-bezier(.2,.8,.2,1),scale .2s,box-shadow .4s,background-color .3s,color .3s,border-color .3s}
+.card:hover{translate:0 -5px;box-shadow:0 14px 30px rgba(16,42,71,.14)!important}
+form.card:hover,.card:has(table,form):hover{translate:none}
+.btn:hover{translate:0 -2px}.btn:active{scale:.96}
+.dropdown-item:hover{translate:4px 0}
+.dropdown-menu.show{animation:drop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;translate:0 -8px}}
+.card img{transition:scale .4s}.card:hover img{scale:1.07}
+.progress-top{position:fixed;top:0;left:0;height:3px;width:100%;background:#b8a37a;transform-origin:left;scale:0 1;z-index:2000}
+[dir=rtl] .progress-top{transform-origin:right}
+.dash-hero{background:linear-gradient(120deg,#0a1c32,#1d4670,#102a47);background-size:220% 220%;animation:flow 12s ease infinite;color:#fff;border-radius:1.25rem}
+@keyframes flow{50%{background-position:100% 100%}}
+.stat .num{font-size:2.6rem;font-weight:700;font-variant-numeric:tabular-nums;color:#102a47}
+.bar{height:.7rem;border-radius:1rem;background:#e6eaf1;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#102a47,#b8a37a);animation:grow 1.4s .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes grow{from{width:0}}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:#b8a37a;animation:pulse 2s infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 #b8a37aaa}to{box-shadow:0 0 0 .6rem #b8a37a00}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@view-transition{navigation:none}}
+body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;background-image:radial-gradient(60rem 30rem at 100% 0,rgba(var(--bs-primary-rgb),.09),transparent),radial-gradient(50rem 30rem at 0 60%,rgba(var(--bs-warning-rgb),.14),transparent)}
+.navbar{backdrop-filter:blur(14px)}
+.navbar.bg-primary{background:rgba(var(--bs-primary-rgb),.9)!important}
+.navbar.bg-white{background:rgba(255,255,255,.85)!important}
+.navbar .nav-link{position:relative}
+.navbar .nav-link::after{content:"";position:absolute;left:.5rem;right:.5rem;bottom:.1rem;height:2px;background:var(--bs-warning);scale:0 1;transition:scale .35s}
+.navbar .nav-link:hover::after{scale:1 1}
+.card,.accordion{border:0;border-radius:1.25rem;overflow:hidden;box-shadow:0 6px 24px rgba(16,42,71,.08)}
+.dropdown-menu{border:0;border-radius:1rem;padding:.5rem}
+.btn{border-radius:2rem;position:relative;overflow:hidden}
+.form-control,.form-select{border-radius:.8rem}
+main h1{font-weight:800;letter-spacing:-.02em;font-size:clamp(1.8rem,4vw,2.8rem)!important}
+main>h1::after{content:"";display:block;width:4rem;height:.3rem;border-radius:1rem;background:var(--bs-warning);animation:grow 1s backwards;--w:4rem}
+.table{--bs-table-bg:transparent}.table tbody tr{transition:background .3s}.table tbody tr:hover{background:rgba(var(--bs-primary-rgb),.07)}
+footer{background:linear-gradient(120deg,var(--bs-primary),#0a1526,var(--bs-primary))!important;background-size:200% 200%!important;animation:flow 14s infinite}
+.timeline{border-left:3px solid var(--bs-warning);list-style:none;padding-left:1.5rem}
+.timeline li{position:relative;padding-bottom:1.5rem}
+.timeline li::before{content:"";position:absolute;left:-1.95rem;top:.3rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--bs-primary);animation:pulse 2s infinite}
+.ripple{position:absolute;border-radius:50%;background:#fff8;width:12px;height:12px;translate:-50% -50%;pointer-events:none}
+body{background-color:#eef1f7}
+.navbar.sticky-top{margin:.75rem auto 0;top:.75rem;width:min(96%,1320px);border-radius:1.2rem;border:0!important;box-shadow:0 12px 32px rgba(10,28,50,.18)!important}
+main>h1,main>div>h1:only-child{background:linear-gradient(125deg,var(--bs-primary),#081426);color:#fff;padding:3rem 2rem;border-radius:2rem;margin-bottom:1.5rem}
+main>h1::after{margin-top:1rem}
+.card{background:rgba(255,255,255,.88);outline:1px solid rgba(16,42,71,.08);outline-offset:-1px}
+a.card:hover{outline:2px solid var(--bs-warning)}
+.btn{font-weight:600;padding-inline:1.25rem}
+.form-control,.form-select{border:0;background-color:#fff;box-shadow:0 3px 14px rgba(16,42,71,.1);padding-block:.7rem}
+.accordion-item{border:0;margin-bottom:.5rem;border-radius:1rem!important;overflow:hidden}
+body.admin main{max-width:1320px}
+body.admin .dash-hero{border-radius:2rem}
+body.admin .stat{background:linear-gradient(145deg,#12304f,#081426)}
+body.admin .stat .num{color:#e4cf9f;font-size:3.4rem}
+body.admin .stat .text-body-secondary{color:#c8d3e3!important}
+
+/* FR-sticky-footer: push the footer to the bottom of the viewport even on short pages */
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+body>main{flex:1 0 auto}
+
+/* Phones: keep every screen inside the viewport */
+img{max-width:100%}
+@media (max-width:575.98px){
+  .d-inline-flex.rounded-4.shadow-lg{max-width:100%;padding:1rem!important}
+  .d-inline-flex.rounded-4.shadow-lg img{min-width:0;height:auto;max-height:96px}
+  #pt td{display:block;text-align:start!important;border:0;white-space:normal!important}
+  #pt td .btn{margin-bottom:.25rem}
+  #pt tr{display:block;border-bottom:1px solid var(--bs-border-color);padding:.5rem 0}
+}
+/* Page headings sit on a dark banner */
+main>h1,main>div>h1:only-child{color:#fff!important}
+@media (max-width:575.98px){
+  main>h1,main>div>h1:only-child{padding:1.75rem 1.25rem}
+  #pf.d-flex{flex-wrap:wrap}
+  #pf.d-flex>*{flex:1 1 100%;max-width:100%!important}
+  /* update requests: one card per request, so Approve and Reject stay on screen */
+  table:has(#pend) thead,table:has(#done) thead{display:none}
+  #pend tr,#done tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--bs-border-color)}
+  #pend td,#done td{display:block;border:0;padding:.2rem .75rem;white-space:normal!important}
+  #pend td:nth-child(n+2):nth-child(-n+4)::before,#done td:nth-child(n+2):nth-child(-n+4)::before{font-weight:600}
+  #pend td:nth-child(2)::before,#done td:nth-child(2)::before{content:"Field: "}
+  #pend td:nth-child(3)::before,#done td:nth-child(3)::before{content:"Old: "}
+  #pend td:nth-child(4)::before,#done td:nth-child(4)::before{content:"New: "}
+}
