@@ -15,6 +15,12 @@
 - [Features](#features)
 - [Technology](#technology)
 - [Getting started](#getting-started)
+- [User roles](#user-roles)
+- [Architecture](#architecture)
+- [Main API routes](#main-api-routes)
+- [Security](#security)
+- [Testing](#testing)
+- [Current limitations](#current-limitations)
 - [Demo accounts](#demo-accounts)
 - [Project structure](#project-structure)
 - [Documentation](#documentation)
@@ -67,6 +73,67 @@ npm start
 Then open http://localhost:3000. Run the tests with `npm test` (19 tests). See [server/README.md](server/README.md).
 
 The website pages still use browser storage and are not yet connected to the server API.
+
+## User roles
+
+| Role | Can do |
+|---|---|
+| Visitor | Search, browse, view profiles and export contacts |
+| Staff member | Edit own profile and contact visibility, send update requests |
+| Department admin | Manage staff and requests in their department |
+| University admin | Manage their university's staff, accounts, structure and reports |
+| Super admin | Manage all universities, positions and accounts |
+
+## Architecture
+
+The backend is a three-tier application that follows the MVC pattern.
+
+```mermaid
+flowchart TD
+  V["View: HTML, Bootstrap, JavaScript"] -->|REST API| C["Controller: server/app.js"]
+  C --> M["Model: server/core.js"]
+  M --> D[("SQLite database")]
+```
+
+## Main API routes
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/search` | Search and filter staff |
+| GET | `/api/staff/:id` | View a profile |
+| GET | `/api/staff/:id/vcard` | Export a contact |
+| POST | `/api/login` | Log in |
+| POST | `/api/password/forgot` | Request a password reset |
+| PUT | `/api/me/profile` | Update own profile |
+| POST | `/api/requests/:id/approve` | Approve an update request |
+| POST | `/api/import` | Bulk import staff |
+| GET | `/api/reports/:type` | Generate a report |
+
+## Security
+
+These protections apply to the backend:
+
+- Passwords hashed with bcrypt
+- Role-based access control
+- Session cookies with CSRF protection
+- Rate limiting and security headers
+- Parameterised SQL queries
+- Audit log that cannot be edited or deleted
+
+## Testing
+
+19 automated tests cover search, privacy, authentication, approvals, bulk import, security and backups.
+
+```
+cd server
+npm test
+```
+
+## Current limitations
+
+- The website pages are not yet connected to the server API.
+- The website demo does not send real e-mail.
+- All staff records are sample data.
 
 ## Demo accounts
 
